@@ -1,0 +1,17 @@
+body{
+background:#f2f2f2;
+}
+
+.app-wrapper{
+background:#2e2e2e;
+padding:15px;
+border-radius:20px;
+}
+
+.card{
+border-radius:12px;
+}
+
+.membership-toggle{
+cursor:pointer;
+}
