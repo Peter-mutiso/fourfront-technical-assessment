@@ -13,7 +13,7 @@ class Wallet extends Model
     {
         return $this->belongsTo(User::class);
     }
-
+    protected $fillable = ['user_id','name'];
     public function transactions()
     {
         return $this->hasMany(Transaction::class);
