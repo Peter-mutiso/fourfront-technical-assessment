@@ -1,59 +1,207 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Laravel Money Tracker API
+Overview
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This is a backend-only Money Tracker API built with Laravel 12 and PHP 8.5.
+The system allows users to manage multiple wallets (accounts) and track transactions (income and expenses).
 
-## About Laravel
+Key features:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Create users
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Create wallets for users
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Add transactions (income/expense) to wallets
 
-## Learning Laravel
+View user profile with all wallets and total balance
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+View individual wallet details with transactions and balance
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Installation
 
-## Laravel Sponsors
+Clone the repository
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+git clone <your-repo-url>
+cd <project-folder>
 
-### Premium Partners
+Install dependencies
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+composer install
 
-## Contributing
+Set up environment
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+Update .env with your database connection (SQLite, MySQL, etc.).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Run migrations
 
-## Security Vulnerabilities
+php artisan migrate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Start server
 
-## License
+php artisan serve
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The API will run at http://127.0.0.1:8000.
+
+API Endpoints
+Users
+
+Create User
+
+POST /api/users
+Content-Type: application/json
+
+{
+  "name": "Peter Mutiso",
+  "email": "peter@example.com",
+  "password": "password123"
+}
+
+Get User Profile
+
+GET /api/users/{id}
+
+Response:
+
+{
+  "user": "Peter Mutiso",
+  "wallets": [
+    {
+      "id": 1,
+      "name": "Personal Wallet",
+      "balance": 1000
+    }
+  ],
+  "total_balance": 1000
+}
+Wallets
+
+Create Wallet
+
+POST /api/wallets
+Content-Type: application/json
+
+{
+  "user_id": 1,
+  "name": "Business Wallet"
+}
+
+Get Wallet Details
+
+GET /api/wallets/{id}
+
+Response:
+
+{
+  "id": 1,
+  "name": "Business Wallet",
+  "user_id": 1,
+  "balance": 500,
+  "transactions": [
+    {
+      "id": 1,
+      "wallet_id": 1,
+      "type": "income",
+      "amount": 500
+    }
+  ]
+}
+Transactions
+
+Create Transaction
+
+POST /api/transactions
+Content-Type: application/json
+
+{
+  "wallet_id": 1,
+  "type": "income",
+  "amount": 200
+}
+
+Get Transactions of a Wallet
+
+GET /api/wallets/{walletId}/transactions
+
+Response:
+
+{
+  "wallet_id": 1,
+  "wallet_name": "Business Wallet",
+  "transactions": [
+    {
+      "id": 1,
+      "wallet_id": 1,
+      "type": "income",
+      "amount": 200
+    }
+  ]
+}
+Validation Rules
+
+User
+
+name → required string
+
+email → required, valid email, unique
+
+password → required, minimum 6 characters
+
+Wallet
+
+user_id → required, must exist
+
+name → required string
+
+Transaction
+
+wallet_id → required, must exist
+
+type → required, must be income or expense
+
+amount → required, numeric, positive
+
+Database Structure
+
+users → id, name, email, password, timestamps
+
+wallets → id, user_id, name, timestamps
+
+transactions → id, wallet_id, type, amount, timestamps
+
+Relationships
+
+User → hasMany Wallet
+
+Wallet → belongsTo User
+
+Wallet → hasMany Transaction
+
+Transaction → belongsTo Wallet
+
+Technologies Used
+
+Laravel 12
+
+PHP 8.5
+
+SQLite (default, can use MySQL/PostgreSQL)
+
+Postman for API testing
+
+Testing
+
+Use Postman or any API client to test endpoints. Example requests are provided above.
+
+Commit History
+
+Created user and wallet migrations
+
+Added UserController with store & show methods
+
+Implemented WalletController
+
+Implemented TransactionController with validation
+
+Added API routes and testing
