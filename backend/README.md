@@ -1,10 +1,10 @@
 Laravel Money Tracker API
 Overview
 
-This is a backend-only Money Tracker API built with Laravel 12 and PHP 8.5.
-The system allows users to manage multiple wallets (accounts) and track transactions (income and expenses).
+The Laravel Money Tracker API is a backend-only application built with Laravel 12 and PHP 8.5.
+It allows users to manage multiple wallets (accounts) and track transactions (income and expenses).
 
-Key features:
+Key Features
 
 Create users
 
@@ -32,34 +32,32 @@ Set up environment
 cp .env.example .env
 php artisan key:generate
 
-Update .env with your database connection (SQLite, MySQL, etc.).
+Update .env with your database connection (SQLite, MySQL, PostgreSQL).
 
 Run migrations
 
 php artisan migrate
 
-Start server
+Start the server
 
 php artisan serve
 
-The API will run at http://127.0.0.1:8000.
+The API will run at: http://127.0.0.1:8000
 
 API Endpoints
 Users
-
 Create User
-
 POST /api/users
 Content-Type: application/json
+
+Request Body:
 
 {
   "name": "Peter Mutiso",
   "email": "peter@example.com",
   "password": "password123"
 }
-
 Get User Profile
-
 GET /api/users/{id}
 
 Response:
@@ -76,19 +74,17 @@ Response:
   "total_balance": 1000
 }
 Wallets
-
 Create Wallet
-
 POST /api/wallets
 Content-Type: application/json
+
+Request Body:
 
 {
   "user_id": 1,
   "name": "Business Wallet"
 }
-
 Get Wallet Details
-
 GET /api/wallets/{id}
 
 Response:
@@ -108,20 +104,18 @@ Response:
   ]
 }
 Transactions
-
 Create Transaction
-
 POST /api/transactions
 Content-Type: application/json
+
+Request Body:
 
 {
   "wallet_id": 1,
   "type": "income",
   "amount": 200
 }
-
 Get Transactions of a Wallet
-
 GET /api/wallets/{walletId}/transactions
 
 Response:
@@ -139,44 +133,35 @@ Response:
   ]
 }
 Validation Rules
-
 User
-
-name → required string
-
-email → required, valid email, unique
-
-password → required, minimum 6 characters
-
+Field	Rules
+name	required, string
+email	required, valid email, unique
+password	required, minimum 6 chars
 Wallet
-
-user_id → required, must exist
-
-name → required string
-
+Field	Rules
+user_id	required, must exist
+name	required, string
 Transaction
-
-wallet_id → required, must exist
-
-type → required, must be income or expense
-
-amount → required, numeric, positive
-
+Field	Rules
+wallet_id	required, must exist
+type	required, income or expense
+amount	required, numeric, positive
 Database Structure
 
 users → id, name, email, password, timestamps
 
 wallets → id, user_id, name, timestamps
 
-transactions → id, wallet_id, type, amount, timestamps
+transactions → id, wallet_id, type, amount, description (nullable), timestamps
 
 Relationships
 
-User → hasMany Wallet
+User → hasMany Wallets
 
 Wallet → belongsTo User
 
-Wallet → hasMany Transaction
+Wallet → hasMany Transactions
 
 Transaction → belongsTo Wallet
 
@@ -192,16 +177,18 @@ Postman for API testing
 
 Testing
 
-Use Postman or any API client to test endpoints. Example requests are provided above.
+Use Postman or any API client to test endpoints.
 
-Commit History
+Ensure all POST requests have JSON bodies.
 
-Created user and wallet migrations
+Check that all required fields are included.
 
-Added UserController with store & show methods
+Example workflow:
 
-Implemented WalletController
+Create a user → Get user ID
 
-Implemented TransactionController with validation
+Create a wallet for that user → Get wallet ID
 
-Added API routes and testing
+Add transactions → Check wallet balance
+
+Fetch wallet transactions → Confirm all inserted records
